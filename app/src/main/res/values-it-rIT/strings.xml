@@ -3,68 +3,114 @@
     <!-- General -->
     <!-- Application name -->
     <!-- Version name, with %s as the version code -->
-    <string name="version_x">Version %s</string>
+    <string name="version_x">Versione %s</string>
+    <!-- Accessibility label for Back button -->
+    <string name="back">Indietro</string>
     <!-- Search bar -->
     <!-- The hint shown in the search bar, with %d as the number of icons. -->
-    <!-- We don't currently provide a singular form, because it's always guaranteed that there will be atleast 2 or more icons. -->
-    <string name="search_bar_hint">Search through %d icons</string>
-    <string name="search_bar_icon_picker">Pick an icon</string>
-    <!-- Search tooltip -->
+    <!-- We don't currently provide a singular form, because it's always guaranteed that there will be at least 2 or more icons. -->
+    <string name="search_bar_hint">Cerca tra %d icone</string>
+    <!-- Hint shown in the search bar when picking an icon for a specific app -->
+    <string name="search_bar_icon_picker">Seleziona un\'icona</string>
+    <!-- Accessibility label for the search icon -->
     <string name="search">Ricerca</string>
-    <!-- Text shown when there are no search results-->
-    <string name="no_items_found">%s not found</string>
-    <!-- About page -->
-    <string name="about">Informazioni</string>
-    <!-- External Links -->
+    <!-- Accessibility label for the clear search button -->
+    <string name="clear">Cancella</string>
+    <!-- Text shown when there are no search results, with %s as the search query -->
+    <string name="no_items_found">Nessun risultato per ‘%s’</string>
+    <!-- Toolbar actions -->
+    <!-- New icons button, with %1$s as the version name -->
+    <string name="new_icons_in_version">Nuove icone in v%1$s</string>
+    <!-- Discord link -->
     <!-- GitHub repository link-->
-    <!-- Icon Request form link -->
-    <string name="request_form">Icon request form</string>
+    <!-- Open Collective link-->
+    <!-- Icon request dashboard link -->
+    <string name="icon_request_dashboard">Pannello richieste icone</string>
+    <!-- Label for the icon request action in the toolbar -->
+    <string name="request_icons">Richiedi icone</string>
+    <!-- Snackbar content -->
+    <!-- When all icons are fulfilled -->
+    <string name="icon_requests_fulfilled">Tutte le icone sono supportate. Segnala eventuali cambiamenti su GitHub Issues.</string>
+    <!-- When icon requests are turned off via the JSON in the website -->
+    <string name="icon_requests_suspended">Le richieste per nuove icone sono aperte per un tempo limitato a ogni nuovo rilascio di Lawnicons.</string>
+    <!-- Label for the About screen and toolbar action -->
+    <string name="about">Informazioni</string>
     <!-- Contributors section of About page -->
     <!-- Contributors label -->
-    <string name="contributors">Contributors</string>
+    <string name="contributors">Contributori</string>
     <!-- Core Contributors label -->
-    <string name="core_contributors">Core contributors</string>
+    <string name="core_contributors">Contributori principali</string>
     <!-- Item that links to the Contributors page -->
-    <string name="see_all_contributors">See all contributors</string>
-    <!-- View on GitHub link -->
-    <string name="view_on_github">View on GitHub</string>
-    <!-- Share button on icon info popup -->
-    <string name="share">Share details</string>
-    <!-- Contribution -->
-    <string name="contribution_core">Core app</string>
+    <string name="see_all_contributors">Vedi tutti i contributori</string>
+    <!-- Subtitles below users who contributed to the app -->
+    <!-- Label for core app code contributions -->
+    <string name="contribution_core">Core dell\'app</string>
+    <!-- Label for icon contributions -->
     <string name="contribution_icons">Icone</string>
-    <string name="contribution_infra">Infrastructure</string>
-    <!-- Special Thanks section of About page -->
-    <!-- Special Thanks label -->
-    <string name="special_thanks">Special thanks</string>
+    <!-- Label for infrastructure contributions -->
+    <string name="contribution_infra">Infrastruttura</string>
+    <!-- Special thanks section of About screen -->
+    <!-- Special thanks label -->
+    <string name="special_thanks">Ringraziamenti speciali</string>
     <!-- Subtitle displayed below the user who inspired the app icon -->
-    <string name="special_thanks_icon">For inspiring the app icon</string>
+    <string name="special_thanks_icon">Per aver ispirato l\'icona dell\'app</string>
     <!-- Subtitle displayed below the user who named the app -->
-    <string name="special_thanks_name">For naming the app</string>
+    <string name="special_thanks_name">Per aver dato il nome all\'app</string>
     <!-- List item that links to the Acknowledgements page -->
-    <string name="acknowledgements">Open-source licenses</string>
-    <!-- Icon Information Popup window -->
-    <!-- Name -->
-    <string name="name">Name</string>
-    <!-- Drawable prefix -->
-    <string name="drawable">Drawable</string>
-    <!-- Package prefix -->
-    <string name="component">Component name</string>
-    <!-- Mapped components -->
-    <string name="mapped_components">Mapped components</string>
-    <!-- Outdated icon info -->
-    <string name="icon_info_outdated_warning">If the icon is outdated due to rebranding, create an issue on GitHub.</string>
-    <!-- Chevron a11y description -->
-    <string name="toggle_visibility_of_contents">Toggle visibility of contents</string>
-    <!-- Request icons button -->
-    <string name="request_icons">Request icons</string>
-    <string name="copy_to_clipboard">Copy to clipboard</string>
-    <string name="copied_text">Copied text</string>
-    <!-- Snackbar content -->
-    <string name="snackbar_request_icons_hint">Request missing icons from the bottom bar</string>
-    <string name="snackbar_request_too_large">Copied icon request details to clipboard. To request them, submit the details into the form.</string>
-    <string name="snackbar_use_fallback_link">Open form</string>
-    <string name="clear">Clear</string>
-    <string name="new_icons_in_version">New icons in v%1$s</string>
-    <string name="new_icons">New icons (%1$s)</string>
+    <string name="acknowledgements">Licenze open-source</string>
+    <!-- Icon information popup sheet -->
+    <!-- Label for the icon name -->
+    <string name="name">Nome</string>
+    <!-- Label for the drawable resource name -->
+    <string name="drawable">Disegnabile</string>
+    <!-- Label for the component ID -->
+    <string name="component">ID</string>
+    <!-- Title for the section showing IDs mapped to an icon -->
+    <string name="mapped_components">ID mappati</string>
+    <!-- Outdated icon info warning -->
+    <string name="icon_info_outdated_warning">Se l\'icona è obsoleta a causa di un rebranding, crea un\'issue su GitHub.</string>
+    <!-- Label for the action to view the icon's source on GitHub -->
+    <string name="view_on_github">Visualizza su GitHub</string>
+    <!-- Share button on icon info popup -->
+    <string name="share">Condividi i dettagli</string>
+    <!-- Title for the screen showing apps with missing icons -->
+    <string name="missing_icons">Icone mancanti</string>
+    <!-- Leftmost button, to control selection of state -->
+    <!-- Button to clear the selection of icons -->
+    <string name="clear_all">Cancella selezione</string>
+    <!-- Button to select all icons -->
+    <string name="select_all">Seleziona tutto</string>
+    <!-- Split button -->
+    <!-- Button to send email -->
+    <string name="send_email">Invia email</string>
+    <!-- Accessibility action to show the options sheet -->
+    <string name="show_options_sheet">Mostra foglio opzioni</string>
+    <!-- Content description for the expanded state of a toggle button -->
+    <string name="toggle_button_expanded">Espanso</string>
+    <!-- Content description for the collapsed state of a toggle button -->
+    <string name="toggle_button_collapsed">Compresso</string>
+    <!-- Content description for a toggle button -->
+    <string name="toggle_button_content_description">Attiva/Disattiva pulsante</string>
+    <!-- Dropdown items in split button -->
+    <!-- Option to share the icon request as a file -->
+    <string name="share_file">Condividi file</string>
+    <!-- Option to save the icon request to a file -->
+    <string name="save_file">Salva file</string>
+    <!-- Option to copy the component IDs for the selected icons -->
+    <string name="copy_components">Copia ID delle app</string>
+    <!-- Toasts -->
+    <!-- Toast shown when a file is successfully saved -->
+    <string name="toast_file_saved_successful">File salvato con successo</string>
+    <!-- Toast shown when there is an error saving a file -->
+    <string name="toast_file_save_error">Errore nel salvataggio del file</string>
+    <!-- Toast shown when there is an error creating a zip file -->
+    <string name="toast_file_zip_error">Impossibile creare il file di richiesta</string>
+    <!-- Toast shown when no app is found to handle an action -->
+    <string name="toast_no_app_available">Nessuna app per gestire questa azione</string>
+    <!-- Toast message shown when text is copied to the clipboard -->
+    <string name="copied_text">Testo copiato</string>
+    <!-- New icons screen -->
+    <!-- Label for the new icons section, with %1$s as the count of new icons -->
+    <string name="new_icons">Nuove icone (%1$s)</string>
+    <string name="action_menu_overflow_description">Altre opzioni</string>
 </resources>

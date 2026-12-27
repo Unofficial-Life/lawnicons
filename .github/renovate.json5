@@ -1,31 +1,25 @@
 {
-    "labels": [
-        "dependencies",
+    $schema: 'https://docs.renovatebot.com/renovate-schema.json',
+    extends: [
+        'config:recommended',
     ],
-    "extends": [
-        "config:base",
+    labels: [
+        'dependencies',
     ],
-    "packageRules": [
+    packageRules: [
+        // Enable auto-merge for minor/patch updates.
         {
-            "groupName": "Kotlin and KSP",
-            "matchPackagePrefixes": [
-                "com.google.devtools.ksp",
+            matchUpdateTypes: [
+                'minor',
+                'patch',
             ],
-            "matchPackagePatterns": [
-                "org.jetbrains.kotlin.*",
-            ]
+            automerge: true,
         },
         {
-            "groupName": "AGP",
-            "matchPackagePatterns": [
-                "com.android.*",
-            ]
+            groupName: 'AGP',
+            matchPackageNames: [
+                '/com.android.*/',
+            ],
         },
-        {
-            "groupName": "Hilt",
-            "matchPackagePrefixes": [
-                "com.google.dagger",
-            ]
-        }
-    ]
+    ],
 }

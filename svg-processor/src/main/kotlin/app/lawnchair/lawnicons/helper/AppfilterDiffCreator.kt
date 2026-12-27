@@ -17,101 +17,83 @@
 package app.lawnchair.lawnicons.helper
 
 import java.io.File
+import java.io.FileWriter
+import org.dom4j.Document
+import org.dom4j.io.OutputFormat
+import org.dom4j.io.SAXReader
+import org.dom4j.io.XMLWriter
+import org.dom4j.tree.DefaultDocument
 
 object AppfilterDiffCreator {
     private const val OUTPUT_FILE = "/xml/appfilter_diff.xml"
 
-    private fun getPreviousReleaseLines(
-        appFilterFile: String,
-    ): List<String> {
-        return try {
-            runGitCommand(listOf("fetch", "--tags"))
-
-            val tagCommand =
-                listOf("/usr/bin/bash", "-c", "git tag --sort=-creatordate | head -n 1")
-            val tagProcess = ProcessBuilder(tagCommand)
-                .redirectErrorStream(true)
-                .start()
-
-            val latestTag = tagProcess.inputStream.bufferedReader().readLine()
-            if (tagProcess.waitFor() != 0) {
-                throw RuntimeException("Failed to get latest tag")
-            }
-
-            runGitCommand(listOf("show", "$latestTag:$appFilterFile"))
-        } catch (e: Exception) {
-            println(e)
-            listOf()
-        }
-    }
-
-    private fun runGitCommand(
-        args: List<String>,
-    ): List<String> {
-        return try {
-            val command = listOf("git") + args
-
-            val process = ProcessBuilder(command)
-                .redirectErrorStream(true)
-                .start()
-
-            val result = process.inputStream.bufferedReader().readLines()
-            if (process.waitFor() != 0) {
-                throw RuntimeException("Failed to execute $command: $result")
-            }
-            println("task git $args completed")
-
-            result
-        } catch (e: Exception) {
-            println(e)
-            listOf()
-        }
-    }
-
-    private fun readFileContents(filePath: String): List<String> {
-        return File(filePath).readLines()
-    }
-
-    private fun getLineDiff(
-        mainLines: List<String>,
-        developLines: List<String>,
-    ): List<String> {
-        return developLines.filterNot { it in mainLines }
-    }
-
-    private fun writeDiffToFile(
-        diff: List<String>,
-        resDir: String,
-    ) {
-        val outputFile = File(resDir + OUTPUT_FILE)
-        val schema = "<?xml version=\"1.0\" encoding=\"UTF-8\"?>"
-
-        if (diff.isEmpty()) {
-            outputFile.writeText("$schema\n<resources></resources>")
-            return
-        }
-
-        val xmlContent = buildString {
-            appendLine(schema)
-            appendLine("<resources>")
-            diff.forEach { line ->
-                appendLine("    $line")
-            }
-            appendLine("</resources>")
-        }
-
-        outputFile.writeText(xmlContent)
-    }
+    private const val RESOURCES = "resources"
+    private const val ITEM = "item"
+    private const val DRAWABLE = "drawable"
+    private const val COMPONENT = "component"
+    private const val NAME = "name"
 
     fun createAppfilterDiff(
         resDir: String,
-        appFilterFile: String,
+        currentAppFilterFile: String,
+        previousAppFilterFile: String,
     ) {
-        val diff = getLineDiff(
-            getPreviousReleaseLines(appFilterFile),
-            readFileContents(appFilterFile),
-        )
+        val currentAppFilterDocument = File(currentAppFilterFile).asXMLDocument()
+        val previousAppFilterDocument = File(previousAppFilterFile).asXMLDocument()
 
-        writeDiffToFile(diff, resDir)
+        val currentAppFilterItems = currentAppFilterDocument.rootElement.elements(ITEM)
+        val previousAppFilterItems = previousAppFilterDocument.rootElement.elements(ITEM)
+
+        val previousDrawables = previousAppFilterItems
+            .map {
+                it.attribute(DRAWABLE).value
+            }
+
+        val filteredSvgs = currentAppFilterItems
+            // step 1: filter svgs from the previous version
+            .filterNot { previousDrawables.contains(it.attributeValue(DRAWABLE)) }
+
+        val filteredComponents = previousAppFilterItems
+            .map {
+                getPackageName(it.attribute(COMPONENT).value)
+            }
+            .toSet()
+
+        val filteredElements = filteredSvgs
+            // step 2: filter component names that exist from the previous version
+            .filterNot { items ->
+                filteredComponents.contains(getPackageName(items.attributeValue(COMPONENT)))
+            }
+
+        val outputFile = File(resDir, OUTPUT_FILE)
+
+        val iconsDocument = DefaultDocument().apply { addElement(RESOURCES) }
+
+        filteredElements.forEach {
+            iconsDocument.rootElement.addElement(ITEM)
+                .apply {
+                    addAttribute(DRAWABLE, it.attributeValue(DRAWABLE))
+                    addAttribute(COMPONENT, it.attributeValue(COMPONENT))
+                    addAttribute(NAME, it.attributeValue(NAME))
+                }
+        }
+
+        outputFile.parentFile.mkdirs()
+        FileWriter(outputFile).use { fw ->
+            XMLWriter(fw, OutputFormat.createPrettyPrint()).apply {
+                write(iconsDocument)
+                close()
+            }
+        }
     }
+
+    private fun File.asXMLDocument(): Document {
+        return SAXReader().apply { encoding = Charsets.UTF_8.name() }.read(this.inputStream())
+    }
+}
+
+private fun getPackageName(componentString: String): String {
+    val componentInfoPrefixLength = "ComponentInfo{".length
+    val component = componentString.substring(componentInfoPrefixLength, componentString.length - 1)
+    return component.split("/").first()
 }

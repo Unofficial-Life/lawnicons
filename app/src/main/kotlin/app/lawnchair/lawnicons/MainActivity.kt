@@ -3,40 +3,51 @@ package app.lawnchair.lawnicons
 import android.content.Context
 import android.content.Intent
 import android.content.res.ColorStateList
+import android.content.res.Configuration
+import android.graphics.Canvas
 import android.graphics.drawable.Drawable
+import android.os.Build
 import android.os.Bundle
 import android.util.Log
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
-import androidx.activity.enableEdgeToEdge
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.windowsizeclass.ExperimentalMaterial3WindowSizeClassApi
+import androidx.compose.material3.windowsizeclass.WindowHeightSizeClass
 import androidx.compose.material3.windowsizeclass.WindowWidthSizeClass
 import androidx.compose.material3.windowsizeclass.calculateWindowSizeClass
-import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.res.ResourcesCompat
+import androidx.core.graphics.createBitmap
 import androidx.core.graphics.drawable.DrawableCompat
-import androidx.core.graphics.drawable.toBitmap
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import app.lawnchair.lawnicons.model.IconInfo
+import androidx.core.view.WindowCompat
+import app.lawnchair.lawnicons.data.model.IconInfo
 import app.lawnchair.lawnicons.ui.Lawnicons
-import app.lawnchair.lawnicons.ui.components.SetupEdgeToEdge
 import app.lawnchair.lawnicons.ui.theme.LawniconsTheme
 import app.lawnchair.lawnicons.ui.util.Constants
-import dagger.hilt.android.AndroidEntryPoint
 
 @ExperimentalFoundationApi
 @ExperimentalMaterial3Api
-@AndroidEntryPoint
 class MainActivity : ComponentActivity() {
     @OptIn(ExperimentalMaterial3WindowSizeClassApi::class)
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         super.onCreate(savedInstanceState)
-        enableEdgeToEdge()
+
+        WindowCompat.enableEdgeToEdge(window)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            window.setNavigationBarContrastEnforced(false)
+        }
+
+        val insetsController = WindowCompat.getInsetsController(window, window.decorView)
+        val isDarkTheme = (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+        insetsController.isAppearanceLightNavigationBars = !isDarkTheme
+        insetsController.isAppearanceLightStatusBars = !isDarkTheme
+
+        val app = application as LawniconsApplication
+        val metroVmf = app.lawniconsGraph.viewModelFactory
 
         val isIconPicker = intent?.action == Constants.ICON_PICKER_INTENT_ACTION
 
@@ -45,16 +56,14 @@ class MainActivity : ComponentActivity() {
             val windowSizeClass = calculateWindowSizeClass(this)
             LawniconsTheme {
                 val isExpandedScreen =
-                    windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded
+                    windowSizeClass.widthSizeClass == WindowWidthSizeClass.Expanded &&
+                        (
+                            windowSizeClass.heightSizeClass == WindowHeightSizeClass.Medium ||
+                                windowSizeClass.heightSizeClass == WindowHeightSizeClass.Expanded
+                            )
 
-                val navBarColor = if (isExpandedScreen) {
-                    MaterialTheme.colorScheme.background.copy(alpha = 0.95f)
-                } else {
-                    MaterialTheme.colorScheme.surfaceContainer
-                }
-
-                SetupEdgeToEdge(navBarColor.toArgb())
                 Lawnicons(
+                    metroVmf = metroVmf,
                     isExpandedScreen = isExpandedScreen,
                     onSendResult = { iconInfo ->
                         setIntentResult(context, iconInfo)
@@ -77,17 +86,39 @@ class MainActivity : ComponentActivity() {
         val primaryBackgroundColor = context.getColor(R.color.primaryBackground)
 
         val drawable: Drawable? =
-            ResourcesCompat.getDrawable(context.resources, iconInfo.id, theme)?.mutate()?.let {
-                DrawableCompat.wrap(
-                    it,
-                )
-            }
+            ResourcesCompat.getDrawable(context.resources, iconInfo.drawableId, theme)?.mutate()
+                ?.let {
+                    DrawableCompat.wrap(
+                        it,
+                    )
+                }
 
         if (drawable != null) {
-            DrawableCompat.setTintList(drawable, ColorStateList.valueOf(primaryForegroundColor))
-            DrawableCompat.setTintList(drawable, ColorStateList.valueOf(primaryBackgroundColor))
+            val targetBitmapSize = 192
+            val bitmap = createBitmap(targetBitmapSize, targetBitmapSize)
+            val canvas = Canvas(bitmap)
 
-            val bitmap = drawable.toBitmap()
+            canvas.drawColor(primaryBackgroundColor)
+
+            val foregroundDrawable = drawable.apply {
+                DrawableCompat.setTintList(this, ColorStateList.valueOf(primaryForegroundColor))
+            }
+
+            val foregroundActualSize = (targetBitmapSize * (2.0f / 3.0f)).toInt()
+
+            val insetFromEdgeHorizontal = (targetBitmapSize - foregroundActualSize) / 2
+            val insetFromEdgeVertical = (targetBitmapSize - foregroundActualSize) / 2
+
+            val right = targetBitmapSize - insetFromEdgeHorizontal
+            val bottom = targetBitmapSize - insetFromEdgeVertical
+
+            foregroundDrawable.setBounds(
+                insetFromEdgeHorizontal,
+                insetFromEdgeVertical,
+                right,
+                bottom,
+            )
+            foregroundDrawable.draw(canvas)
 
             try {
                 intent.putExtra(
@@ -99,9 +130,20 @@ class MainActivity : ComponentActivity() {
                     },
                 )
             } catch (e: Exception) {
-                Log.d("ERROR", e.toString())
+                Log.d("SetIntentResult", e.toString())
             }
-            intent.putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE, iconInfo.id)
+            val iconRes = Intent.ShortcutIconResource.fromContext(this, iconInfo.drawableId)
+
+            if (BuildConfig.DEBUG) {
+                Log.d(
+                    "SetIntentResult",
+                    "Preparing to send bitmap. " +
+                        "Width: ${bitmap.width}, Height: ${bitmap.height}, " +
+                        "Config: ${bitmap.config}, ByteCount: ${bitmap.byteCount}, " +
+                        "isRecycled: ${bitmap.isRecycled}",
+                )
+            }
+            intent.putExtra(Intent.EXTRA_SHORTCUT_ICON_RESOURCE, iconRes)
             setResult(RESULT_OK, intent)
         } else {
             setResult(RESULT_CANCELED, intent)
